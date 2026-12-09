@@ -16,7 +16,7 @@
       min-height: 100vh;
     }
     .glass-card {
-      background: rgba(255, 255, 255, 0.94);
+      background: rgba(255, 255, 255, 0.95);
       backdrop-filter: blur(12px);
       border: 1px solid rgba(226, 232, 240, 0.95);
       box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.04), 0 8px 10px -6px rgba(15, 23, 42, 0.02);
@@ -305,9 +305,10 @@
         <div class="w-12 h-12 rounded-2xl bg-slate-900 text-white flex items-center justify-center text-xl mx-auto">🔐</div>
         <div>
           <h2 class="text-lg font-extrabold text-slate-900">Мамандар кабинетіне кіру</h2>
-          <p class="text-xs text-slate-500 mt-1">Әлеуметтік педагог немесе мектеп психологының қызметтік кодын енгізіңіз</p>
+          <p class="text-xs text-slate-500 mt-1">Әлеуметтік педагог (2026) немесе мектеп психологының (2027) қызметтік кодын енгізіңіз</p>
         </div>
         <input id="admin-code-input" type="password" inputmode="numeric" placeholder="Құпия код"
+               onkeydown="if(event.key==='Enter') loginAdmin()"
                class="w-full px-4 py-3 rounded-xl border border-slate-300 text-center text-base font-bold tracking-widest focus:outline-none focus:border-teal-600">
         <button type="button" onclick="loginAdmin()" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition cursor-pointer">
           Кабинетті ашу
@@ -315,11 +316,11 @@
         <p id="admin-login-error" class="text-xs text-rose-600 font-semibold hidden">Код қате енгізілді.</p>
       </div>
 
-      <!-- Unlocked Admin Dashboard -->
-      <div id="admin-dashboard" class="hidden space-y-6">
+      <!-- ===== 4A. SOCIAL PEDAGOGUE DASHBOARD (CODE: 2026) ===== -->
+      <div id="admin-dashboard-social" class="hidden space-y-6">
         <div class="glass-card rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <span id="admin-role-badge" class="inline-block px-3 py-1 rounded-full bg-teal-100 text-teal-800 text-xs font-bold mb-1">Әлеуметтік педагог: Муталивева Танакоз</span>
+            <span class="inline-block px-3 py-1 rounded-full bg-teal-100 text-teal-800 text-xs font-bold mb-1">Әлеуметтік педагог: Муталивева Танакоз</span>
             <h2 class="text-xl font-extrabold text-slate-900">№4 Мәртөк ЖОББМ — Әлеуметтік паспорт (№68 бұйрық)</h2>
           </div>
           <div class="flex flex-wrap gap-2">
@@ -336,7 +337,7 @@
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div class="glass-card rounded-2xl p-4">
             <p class="text-xs text-slate-500 font-semibold">Жалпы қамқорлықта</p>
-            <p id="kpi-total" class="text-2xl font-extrabold text-teal-700 mt-1">132 бала</p>
+            <p class="text-2xl font-extrabold text-teal-700 mt-1">132 бала</p>
           </div>
           <div class="glass-card rounded-2xl p-4">
             <p class="text-xs text-slate-500 font-semibold">Толық емес отбасы</p>
@@ -411,6 +412,104 @@
             <button type="button" onclick="printPamphlet('stress')" class="p-4 rounded-2xl border border-slate-200 hover:border-indigo-500 text-left transition cursor-pointer">
               <div class="font-bold text-sm text-slate-900">Емтихан алдындағы күйзелісті жеңу</div>
               <div class="text-xs text-slate-500 mt-1">9–11 сынып оқушыларына арналған психологиялық А4 кеңес</div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== 4B. SCHOOL PSYCHOLOGIST DASHBOARD (CODE: 2027) ===== -->
+      <div id="admin-dashboard-psych" class="hidden space-y-6">
+        <div class="glass-card rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-l-4 border-l-indigo-600">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-bold mb-1">Мектеп психологы кабинеті</span>
+            <h2 class="text-xl font-extrabold text-slate-900">№4 Мәртөк ЖОББМ — Психологиялық-педагогикалық қолдау орталығы</h2>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <a href="https://forms.gle/DPqvtHmd8stkrmWu7" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
+              📩 Өтініштер нысанын ашу
+            </a>
+            <button type="button" onclick="logoutAdmin()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold transition cursor-pointer">
+              Шығу
+            </button>
+          </div>
+        </div>
+
+        <!-- Psychologist KPI Summary -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="glass-card rounded-2xl p-4">
+            <p class="text-xs text-slate-500 font-semibold">Жеке кеңес алғандар</p>
+            <p class="text-2xl font-extrabold text-indigo-700 mt-1">42 оқушы</p>
+          </div>
+          <div class="glass-card rounded-2xl p-4">
+            <p class="text-xs text-slate-500 font-semibold">Ата-ана кеңесі</p>
+            <p class="text-2xl font-extrabold text-teal-700 mt-1">18 отбасы</p>
+          </div>
+          <div class="glass-card rounded-2xl p-4">
+            <p class="text-xs text-slate-500 font-semibold">Түзету-дамыту топтары</p>
+            <p class="text-2xl font-extrabold text-emerald-700 mt-1">6 сынып</p>
+          </div>
+          <div class="glass-card rounded-2xl p-4">
+            <p class="text-xs text-slate-500 font-semibold">ҰБТ/ЕМТ даярлық тобы</p>
+            <p class="text-2xl font-extrabold text-amber-600 mt-1">9–11 сынып</p>
+          </div>
+        </div>
+
+        <!-- Psychologist Individual Consultation Log -->
+        <div class="glass-card rounded-3xl p-5 sm:p-6 overflow-x-auto">
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <h3 class="font-bold text-slate-900 text-base">🧠 Жеке психологиялық кеңес беру және диагностика журналы</h3>
+            <button type="button" onclick="addPsychRow()" class="px-3.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold border border-indigo-200 transition cursor-pointer">
+              + Жазба қосу
+            </button>
+          </div>
+          <table id="psych-table" class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="border-b-2 border-slate-200 text-slate-600 text-xs uppercase">
+                <th class="py-3 px-3">№</th>
+                <th class="py-3 px-3">Күні</th>
+                <th class="py-3 px-3">Сыныбы / Санаты</th>
+                <th class="py-3 px-3">Жұмыс бағыты</th>
+                <th class="py-3 px-3">Нәтижесі / Күйі</th>
+              </tr>
+            </thead>
+            <tbody id="psych-tbody" class="divide-y divide-slate-100 text-slate-800">
+              <tr>
+                <td class="py-2.5 px-3">1</td>
+                <td class="py-2.5 px-3" contenteditable="true">04.12.2026</td>
+                <td class="py-2.5 px-3 font-medium" contenteditable="true">7 «Ә» сынып оқушысы</td>
+                <td class="py-2.5 px-3" contenteditable="true">Бейімделу және қарым-қатынас тренингі</td>
+                <td class="py-2.5 px-3 text-emerald-700 font-semibold" contenteditable="true">Тұрақтанды</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3">2</td>
+                <td class="py-2.5 px-3" contenteditable="true">07.12.2026</td>
+                <td class="py-2.5 px-3 font-medium" contenteditable="true">9 «А» сынып тобы</td>
+                <td class="py-2.5 px-3" contenteditable="true">Емтихан алдындағы үрей деңгейін диагностикалау</td>
+                <td class="py-2.5 px-3 text-indigo-700 font-semibold" contenteditable="true">Бақылауда</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3">3</td>
+                <td class="py-2.5 px-3" contenteditable="true">09.12.2026</td>
+                <td class="py-2.5 px-3 font-medium" contenteditable="true">5 «Б» сынып ата-анасы</td>
+                <td class="py-2.5 px-3" contenteditable="true">Жасөспірімдік кезең психологиясы бойынша кеңес</td>
+                <td class="py-2.5 px-3 text-emerald-700 font-semibold" contenteditable="true">Ұсыныс берілді</td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="text-xs text-slate-400 mt-3">* Ұяшықтарды тікелей басып өңдеуге болады.</p>
+        </div>
+
+        <!-- Psychologist Methodological & A4 Tools -->
+        <div class="glass-card rounded-3xl p-5 sm:p-6">
+          <h3 class="font-bold text-slate-900 text-base mb-3">🖨️ Психологтың А4 жадынамалары мен әдістемелері</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button type="button" onclick="printPamphlet('stress')" class="p-4 rounded-2xl border border-slate-200 hover:border-indigo-500 text-left transition cursor-pointer">
+              <div class="font-bold text-sm text-slate-900">Емтихан алдындағы күйзелісті жеңу (А4)</div>
+              <div class="text-xs text-slate-500 mt-1">9–11 сынып оқушыларына арналған антистресс жадынамасын басып шығару</div>
+            </button>
+            <button type="button" onclick="printPamphlet('bullying')" class="p-4 rounded-2xl border border-slate-200 hover:border-teal-500 text-left transition cursor-pointer">
+              <div class="font-bold text-sm text-slate-900">Буллинг пен кибербуллингтің алдын алу (А4)</div>
+              <div class="text-xs text-slate-500 mt-1">Сынып сағаттары мен ата-аналар жиналысына арналған жадынама</div>
             </button>
           </div>
         </div>
@@ -593,22 +692,40 @@
     function loginAdmin() {
       var code = document.getElementById('admin-code-input').value.trim();
       var err = document.getElementById('admin-login-error');
-      var badge = document.getElementById('admin-role-badge');
-      if (code === '2026' || code === '2027') {
+      var socialDash = document.getElementById('admin-dashboard-social');
+      var psychDash = document.getElementById('admin-dashboard-psych');
+      if (code === '2026') {
         err.classList.add('hidden');
         document.getElementById('admin-login-box').classList.add('hidden');
-        document.getElementById('admin-dashboard').classList.remove('hidden');
-        badge.textContent = code === '2026'
-          ? 'Әлеуметтік педагог: Муталивева Танакоз'
-          : 'Мектеп психологы кабинеті';
+        psychDash.classList.add('hidden');
+        socialDash.classList.remove('hidden');
+      } else if (code === '2027') {
+        err.classList.add('hidden');
+        document.getElementById('admin-login-box').classList.add('hidden');
+        socialDash.classList.add('hidden');
+        psychDash.classList.remove('hidden');
       } else {
         err.classList.remove('hidden');
       }
     }
+
     function logoutAdmin() {
-      document.getElementById('admin-dashboard').classList.add('hidden');
+      document.getElementById('admin-dashboard-social').classList.add('hidden');
+      document.getElementById('admin-dashboard-psych').classList.add('hidden');
       document.getElementById('admin-login-box').classList.remove('hidden');
       document.getElementById('admin-code-input').value = '';
+    }
+
+    function addPsychRow() {
+      var tbody = document.getElementById('psych-tbody');
+      var count = tbody.querySelectorAll('tr').length + 1;
+      var tr = document.createElement('tr');
+      tr.innerHTML = '<td class="py-2.5 px-3">' + count + '</td>' +
+        '<td class="py-2.5 px-3" contenteditable="true">09.12.2026</td>' +
+        '<td class="py-2.5 px-3 font-medium" contenteditable="true">Жаңа оқушы / сынып</td>' +
+        '<td class="py-2.5 px-3" contenteditable="true">Жеке психологиялық кеңес</td>' +
+        '<td class="py-2.5 px-3 text-indigo-700 font-semibold" contenteditable="true">Жұмыс барысында</td>';
+      tbody.appendChild(tr);
     }
 
     function exportPassportCSV() {

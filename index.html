@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart-Қамқор — №4 Мәртөк ЖОББМ біртұтас платформасы</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(135deg, #ecfdf5 0%, #f0f9ff 48%, #eef2ff 100%);
+      color: #0f172a;
+      min-height: 100vh;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      box-shadow: 0 12px 30px -8px rgba(15, 23, 42, 0.06), 0 4px 12px -4px rgba(13, 148, 136, 0.05);
+    }
+    .hero-gradient {
+      background: linear-gradient(135deg, #0f766e 0%, #0d9488 45%, #2563eb 100%);
+    }
+    .tab-active {
+      background: linear-gradient(135deg, #0d9488 0%, #059669 100%);
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(13, 148, 136, 0.28);
+    }
+    .tab-inactive {
+      background: #ffffff;
+      color: #475569;
+      border: 1px solid #e2e8f0;
+    }
+    .tab-inactive:hover {
+      background: #f8fafc;
+      color: #0f172a;
+      border-color: #cbd5e1;
+    }
+    .breath-circle {
+      transition: transform 4s ease-in-out, background-color 4s ease-in-out;
+    }
+    @media print {
+      body * { visibility: hidden; }
+      #print-area, #print-area * { visibility: visible; }
+      #print-area {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: white !important;
+        padding: 20px;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-teal-100 selection:text-teal-900">
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 no-print">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-teal-500 via-emerald-500 to-blue-600 flex items-center justify-center text-white shadow-md shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+          </svg>
+        </div>
+        <div class="truncate">
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 truncate">Smart-Қамқор</h1>
+            <span class="hidden sm:inline-block px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-700 text-[11px] font-bold border border-teal-200">Smart Mektep</span>
+          </div>
+          <p class="text-xs text-slate-500 truncate">№4 Мәртөк жалпы орта білім беретін мектебі</p>
+        </div>
+      </div>
+
+      <a href="https://forms.gle/DPqvtHmd8stkrmWu7" target="_blank" rel="noopener noreferrer"
+         class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white font-bold text-xs sm:text-sm transition shrink-0 shadow-md">
+        <span>✉️</span>
+        <span>Хат жолдау</span>
+      </a>
+    </div>
+
+    <!-- Portal Switcher -->
+    <div class="max-w-6xl mx-auto px-4 pb-3 overflow-x-auto">
+      <nav class="flex items-center gap-2 min-w-max" aria-label="Порталдар">
+        <button type="button" onclick="switchPortal('student')" id="btn-student" class="tab-active px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 cursor-pointer">
+          <span>🎒</span> Оқушылар кеңістігі
+        </button>
+        <button type="button" onclick="switchPortal('parent')" id="btn-parent" class="tab-inactive px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 cursor-pointer">
+          <span>👨‍👩‍👧‍👦</span> Ата-аналар порталы
+        </button>
+        <button type="button" onclick="switchPortal('teacher')" id="btn-teacher" class="tab-inactive px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 cursor-pointer">
+          <span>👩‍🏫</span> Сынып жетекші
+        </button>
+        <button type="button" onclick="switchPortal('admin')" id="btn-admin" class="tab-inactive px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 cursor-pointer">
+          <span>🔐</span> Мамандар кабинеті
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-6 space-y-6 no-print">
+
+    <!-- ==================== 1. STUDENT PORTAL ==================== -->
+    <section id="portal-student" class="space-y-6">
+
+      <!-- Vibrant Student Hero Banner -->
+      <div class="hero-gradient rounded-3xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center relative z-10">
+          <div class="lg:col-span-7 space-y-3">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs font-bold">
+              <span>✨</span> Оқушылардың қауіпсіз әрі шабытты ортасы
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold leading-tight">
+              Сәлем, дос! Бүгін өзіңді қалай сезінесің?
+            </h2>
+            <p class="text-sm sm:text-base text-white/90 leading-relaxed">
+              Мұнда сен өз көңіл-күйіңді бөлісе аласың, буллинг пен зорлық-зомбылықтан қорғану кеңестерін оқисың, кәсіби бағдар мен киберқауіпсіздіктен өтесің және кез келген сәтте құпия көмек сұрай аласың.
+            </p>
+            <div class="flex flex-wrap gap-2.5 pt-1">
+              <a href="https://forms.gle/DPqvtHmd8stkrmWu7" target="_blank" rel="noopener noreferrer"
+                 class="px-4 py-2.5 rounded-xl bg-white text-teal-900 font-bold text-xs sm:text-sm hover:bg-teal-50 transition shadow-sm">
+                🔒 Құпия хат жіберу
+              </a>
+              <button type="button" onclick="document.getElementById('career-section').scrollIntoView({behavior:'smooth'})"
+                      class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-xs sm:text-sm border border-white/25 transition cursor-pointer">
+                🎯 Мамандық табу
+              </button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 grid grid-cols-2 gap-3">
+            <div class="rounded-2xl bg-white/15 backdrop-blur-md p-4 border border-white/20">
+              <div class="text-3xl mb-2">📚💡</div>
+              <div class="font-bold text-sm">Білім мен болашақ</div>
+              <div class="text-xs text-white/80 mt-0.5">Кәсіби бағдар және жаңа идеялар</div>
+            </div>
+            <div class="rounded-2xl bg-white/15 backdrop-blur-md p-4 border border-white/20">
+              <div class="text-3xl mb-2">🛡️🌐</div>
+              <div class="font-bold text-sm">Цифрлық қорған</div>
+              <div class="text-xs text-white/80 mt-0.5">Желіде қауіпсіз әрі сенімді бол</div>
+            </div>
+            <div class="rounded-2xl bg-white/15 backdrop-blur-md p-4 border border-white/20">
+              <div class="text-3xl mb-2">🎨🎧</div>
+              <div class="font-bold text-sm">Жан тыныштығы</div>
+              <div class="text-xs text-white/80 mt-0.5">4–4–4 тыныс жаттығуы мен демалыс</div>
+            </div>
+            <div class="rounded-2xl bg-white/15 backdrop-blur-md p-4 border border-white/20">
+              <div class="text-3xl mb-2">🤝🌱</div>
+              <div class="font-bold text-sm">Достық пен қолдау</div>
+              <div class="text-xs text-white/80 mt-0.5">Жақсылық ағашы және сенім</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mood Barometer -->
+      <div class="glass-card rounded-3xl p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full bg-teal-50 text-teal-700 text-xs font-bold mb-1">Күнделікті барометр</span>
+            <h3 class="text-lg sm:text-xl font-bold text-slate-900">Бүгінгі көңіл-күйіңді таңда</h3>
+          </div>
+          <p id="mood-feedback" class="text-sm font-semibold text-teal-700 bg-teal-50/80 px-3.5 py-1.5 rounded-xl hidden"></p>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+          <button type="button" onclick="selectMood('Керемет! 😄', 'Керемет! Осы көтеріңкі көңіл-күйіңді достарыңмен бөлісіп, айналаңа шуақ шаш!')" class="p-4 rounded-2xl border border-slate-200 hover:border-teal-400 hover:bg-teal-50/60 transition text-center cursor-pointer group">
+            <div class="text-3xl mb-1.5 group-hover:scale-110 transition">😄</div>
+            <div class="text-xs font-bold text-slate-800">Керемет</div>
+          </button>
+          <button type="button" onclick="selectMood('Жақсы 🙂', 'Жақсы күн! Бүгінгі сабақтарың мен кездесулерің сәтті өтсін!')" class="p-4 rounded-2xl border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/60 transition text-center cursor-pointer group">
+            <div class="text-3xl mb-1.5 group-hover:scale-110 transition">🙂</div>
+            <div class="text-xs font-bold text-slate-800">Жақсы</div>
+          </button>
+          <button type="button" onclick="selectMood('Қалыпты 😐', 'Барлығы өз ретімен. Өзіңе кішкене үзіліс жасап, су ішіп ал.')" class="p-4 rounded-2xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/60 transition text-center cursor-pointer group">
+            <div class="text-3xl mb-1.5 group-hover:scale-110 transition">😐</div>
+            <div class="text-xs font-bold text-slate-800">Қалыпты</div>
+          </button>
+          <button type="button" onclick="selectMood('Көңілсіз 😔', 'Мұңайма! Ішіңдегіні бөліскің келсе, құпия хат жазуға немесе психологке жүгінуге болады.')" class="p-4 rounded-2xl border border-slate-200 hover:border-amber-400 hover:bg-amber-50/60 transition text-center cursor-pointer group">
+            <div class="text-3xl mb-1.5 group-hover:scale-110 transition">😔</div>
+            <div class="text-xs font-bold text-slate-800">Көңілсіз</div>
+          </button>
+          <button type="button" onclick="selectMood('Алаңдаулы 😟', 'Терең тыныс ал. Төмендегі «4-4-4» жаттығуын жасап көр немесе мамандарға хат жібер.')" class="col-span-2 sm:col-span-1 p-4 rounded-2xl border border-slate-200 hover:border-rose-400 hover:bg-rose-50/60 transition text-center cursor-pointer group">
+            <div class="text-3xl mb-1.5 group-hover:scale-110 transition">😟</div>
+            <div class="text-xs font-bold text-slate-800">Алаңдаулы</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Protection & Self-Defense Tips against Bullying, Cyberbullying, Violence & Pressure -->
+      <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full bg-rose-50 text-rose-700 text-xs font-bold mb-1">Өзін-өзі қорғау әліппесі</span>
+            <h3 class="text-lg sm:text-xl font-bold text-slate-900">Буллинг, кибербуллинг, зорлық-зомбылық және қысымнан қалай қорғану керек?</h3>
+          </div>
+          <span class="text-xs font-semibold text-slate-500">6 маңызды қадам</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 text-xs">
+          <div class="p-4 rounded-2xl bg-rose-50/70 border border-rose-200/80 space-y-1.5">
+            <div class="font-bold text-rose-900 text-sm">1. Қысым мен буллингте үнсіз қалма</div>
+            <p class="text-slate-700 leading-relaxed">Қорқыту, мазақтау немесе күш көрсету — сенің кінәң емес. Болған жағдайды бірден ата-анаңа, сынып жетекшіңе, әлеуметтік педагогке немесе психологке айт.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200/80 space-y-1.5">
+            <div class="font-bold text-indigo-900 text-sm">2. Кибербуллинг пен желідегі қысым</div>
+            <p class="text-slate-700 leading-relaxed">Қорлайтын хабарламаларға жауап беріп дауласпа. Скриншот пен сілтемені сақтап қой, агрессорды бұғатта және ересектерге көрсет.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200/80 space-y-1.5">
+            <div class="font-bold text-amber-900 text-sm">3. Жеке шекараңды қорға</div>
+            <p class="text-slate-700 leading-relaxed">Ешкімнің сенің рұқсатыңсыз денеңе тиюге, жеке затыңды тартып алуға немесе ұнамайтын әрекетке мәжбүрлеуге құқығы жоқ. «Жоқ!» деп нық айтуды үйрен.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-teal-50/70 border border-teal-200/80 space-y-1.5">
+            <div class="font-bold text-teal-900 text-sm">4. Қауіпсіз орынға өт</div>
+            <p class="text-slate-700 leading-relaxed">Қауіп төнген сәтте оңаша немесе адам аз жерде қалма — мұғалімдер, күзет, дүкен немесе достарың бар қауіпсіз жерге тез жақында.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200/80 space-y-1.5">
+            <div class="font-bold text-emerald-900 text-sm">5. Досың қиналса, көмектес</div>
+            <p class="text-slate-700 leading-relaxed">Сыныптасың қысымға ұшыраса, күлме және шеттетпе. Жанында бол, қолдау көрсет және мамандарға хабар беруге көмектес.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-blue-50/70 border border-blue-200/80 space-y-1.5">
+            <div class="font-bold text-blue-900 text-sm">6. Құпия сенім жәшігін пайдалан</div>
+            <p class="text-slate-700 leading-relaxed">Бетпе-бет айтуға қиналсаң, осы сайттағы «Хат жолдау» немесе «Қысым немесе буллинг болса» арқылы жағдайды жазып жібер.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Student Support Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <a href="https://forms.gle/DPqvtHmd8stkrmWu7" target="_blank" rel="noopener noreferrer"
+           class="glass-card rounded-3xl p-5 border-l-4 border-l-rose-500 hover:shadow-lg transition block">
+          <div class="flex items-center justify-between mb-3">
+            <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-2xl">🛡️</div>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-rose-50 text-rose-700">Қорғау</span>
+          </div>
+          <h3 class="font-bold text-slate-900 text-base mb-1">Қысым немесе буллинг болса</h3>
+          <p class="text-xs text-slate-600 leading-relaxed mb-3">Мазақтау, қорқыту немесе интернеттегі қысым туралы құпия түрде хабарла.</p>
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold text-rose-600">Google Формамен хабарлау →</span>
+        </a>
+
+        <a href="https://forms.gle/DPqvtHmd8stkrmWu7" target="_blank" rel="noopener noreferrer"
+           class="glass-card rounded-3xl p-5 border-l-4 border-l-indigo-500 hover:shadow-lg transition block">
+          <div class="flex items-center justify-between mb-3">
+            <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-2xl">🧠</div>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">Кеңес</span>
+          </div>
+          <h3 class="font-bold text-slate-900 text-base mb-1">Ішімдегіні айтқым келеді</h3>
+          <p class="text-xs text-slate-600 leading-relaxed mb-3">Мектеп психологымен жеке әңгімелесуге немесе кеңес алуға жазыл.</p>
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-600">Психологқа жазылу →</span>
+        </a>
+
+        <a href="https://forms.gle/DPqvtHmd8stkrmWu7" target="_blank" rel="noopener noreferrer"
+           class="glass-card rounded-3xl p-5 border-l-4 border-l-teal-500 hover:shadow-lg transition block">
+          <div class="flex items-center justify-between mb-3">
+            <div class="w-12 h-12 rounded-2xl bg-teal-100 text-teal-600 flex items-center justify-center text-2xl">🤝</div>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-teal-50 text-teal-700">Қолдау</span>
+          </div>
+          <h3 class="font-bold text-slate-900 text-base mb-1">Досыма көмек керек</h3>
+          <p class="text-xs text-slate-600 leading-relaxed mb-3">Сыныптасың немесе досың қиын жағдайда жүрсе, бей-жай қалмай хабар бер.</p>
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold text-teal-600">Қолдау білдіру →</span>
+        </a>
+      </div>
+
+      <!-- Direct Trust Box Banner -->
+      <div class="rounded-3xl bg-gradient-to-r from-indigo-600 via-teal-600 to-emerald-600 p-6 text-white shadow-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 text-xs font-semibold">
+            <span>🔒</span> 100% Құпия • Сенім жәшігі
+          </div>
+          <h3 class="text-xl font-extrabold">Анонимді хат жолдау</h3>
+          <p class="text-sm text-white/90 max-w-xl">Аты-жөніңді жазбай-ақ өз ойыңды, сұрағыңды немесе мектепті жақсартуға арналған идеяңды тікелей мамандарға жібере аласың.</p>
+        </div>
+        <a href="https://forms.gle/DPqvtHmd8stkrmWu7" target="_blank" rel="noopener noreferrer"
+           class="px-5 py-3 rounded-2xl bg-white text-slate-900 font-bold text-sm hover:bg-slate-100 transition shadow-md shrink-0">
+          Google Форманы ашу ↗
+        </a>
+      </div>
+
+      <!-- Interactive Tools Grid: Career Test & Cyber Simulator -->
+      <div id="career-section" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="glass-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold mb-2">Кәсіби бағдар • 5 сұрақ</span>
+            <h3 class="text-lg font-bold text-slate-900 mb-1">Менің болашақ мамандығым</h3>
+            <p class="text-xs text-slate-500 mb-4">Қысқа тесттен өтіп, өзіңе бейім саланы анықта.</p>
+            <div id="career-quiz-box" class="space-y-3"></div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex justify-between items-center">
+            <span id="career-progress" class="text-xs font-semibold text-slate-500">1 / 5 сұрақ</span>
+            <button type="button" onclick="resetCareerQuiz()" class="text-xs font-semibold text-indigo-600 hover:underline cursor-pointer">Қайта бастау</button>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full bg-amber-50 text-amber-700 text-xs font-bold mb-2">Киберқауіпсіздік • Симулятор</span>
+            <h3 class="text-lg font-bold text-slate-900 mb-1">Желіде өзіңді қорғай аласың ба?</h3>
+            <p class="text-xs text-slate-500 mb-4">Өмірлік жағдайларда дұрыс әрекетті таңдап үйрен.</p>
+            <div id="cyber-sim-box" class="space-y-3"></div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex justify-between items-center">
+            <span id="cyber-progress" class="text-xs font-semibold text-slate-500">1 / 3 жағдай</span>
+            <button type="button" onclick="resetCyberSim()" class="text-xs font-semibold text-amber-700 hover:underline cursor-pointer">Қайта бастау</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Breathing Exercise & Kindness Tree -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="glass-card rounded-3xl p-5 sm:p-6 text-center flex flex-col items-center justify-center">
+          <span class="px-3 py-1 rounded-full bg-teal-50 text-teal-700 text-xs font-bold mb-2">Антистресс техникасы</span>
+          <h3 class="text-lg font-bold text-slate-900 mb-1">«4–4–4» Сиқырлы шар</h3>
+          <p class="text-xs text-slate-500 mb-5">Толқығанда немесе ашуланғанда тынысыңды ретте.</p>
+          <div id="breath-ball" class="breath-circle w-28 h-28 rounded-full bg-teal-100 border-4 border-teal-400 flex items-center justify-center text-sm font-bold text-teal-900 mb-4">
+            Дайынбыз
+          </div>
+          <button type="button" onclick="toggleBreathing()" id="breath-btn" class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition cursor-pointer">
+            Жаттығуды бастау
+          </button>
+        </div>
+
+        <div class="glass-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold mb-2">Мектеп атмосферасы</span>
+            <h3 class="text-lg font-bold text-slate-900 mb-1">🌱 Жақсылық ағашы</h3>
+            <p class="text-xs text-slate-500 mb-3">Бүгін қандай жақсы іс жасадың немесе кімге алғыс айтқың келеді?</p>
+            <div class="flex gap-2 mb-3">
+              <input id="kindness-input" type="text" placeholder="Мысалы: Досыма үй тапсырмасына көмектестім..."
+                     onkeydown="if(event.key==='Enter') addKindness()"
+                     class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-teal-500">
+              <button type="button" onclick="addKindness()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition cursor-pointer">Қосу</button>
+            </div>
+            <ul id="kindness-list" class="space-y-1.5 max-h-36 overflow-y-auto text-xs text-slate-700"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. PARENT PORTAL ==================== -->
+    <section id="portal-parent" class="hidden space-y-6">
+      <div class="glass-card rounded-3xl p-6 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-5">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full bg-teal-50 text-teal-700 text-xs font-bold mb-1">Ата-аналар кабинеті • ҚР ОАМ №158 бұйрығы</span>
+            <h2 class="text-xl font-extrabold text-slate-900">Әлеуметтік қолдау, тегін тамақтану және «Alaqan» тіркелу</h2>
+            <p class="text-sm text-slate-600 mt-1">10-шы, 11-ші және 13-ші қосымшалар бойынша қажетті құжаттар үлгілері мен тіркелу тәртібі.</p>
+          </div>
+          <a href="https://forms.gle/DPqvtHmd8stkrmWu7" target="_blank" rel="noopener noreferrer"
+             class="px-5 py-3 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm transition shrink-0 text-center shadow-sm">
+            Әлеуметтік педагогке сұрақ қою ↗
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="p-5 rounded-2xl bg-emerald-50/70 border border-emerald-200/80 space-y-2.5">
+            <div class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-xs font-bold">10-қосымша</div>
+            <h3 class="font-bold text-slate-900 text-sm">Өтініш және санатты растау құжаттары</h3>
+            <p class="text-xs text-slate-700 leading-relaxed">Тегін тамақ пен көмек алу үшін ата-ананың өтініші және санатқа сәйкес растайтын құжаттар:</p>
+            <ul class="text-xs text-slate-700 space-y-1 list-disc pl-4">
+              <li>АӘК алушылар үшін — әлеуметтік көмек тағайындау туралы анықтама;</li>
+              <li>Табысы ең төменгі күнкөріс деңгейінен төмен отбасылар үшін — жиынтық табыс туралы құжаттар;</li>
+              <li>Жетім және ата-анасының қамқорлығынсыз қалған балалар үшін — қамқоршылық/қорғаншылық туралы құжат.</li>
+            </ul>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-blue-50/70 border border-blue-200/80 space-y-2.5">
+            <div class="inline-block px-2.5 py-0.5 rounded-full bg-blue-600 text-white text-xs font-bold">11-қосымша</div>
+            <h3 class="font-bold text-slate-900 text-sm">Комиссия шешімі мен есепке алу</h3>
+            <p class="text-xs text-slate-700 leading-relaxed">Білім беру ұйымының құжаттарды қарау және тегін тамақтану тізіміне енгізу тәртібі:</p>
+            <ul class="text-xs text-slate-700 space-y-1 list-disc pl-4">
+              <li>Ата-ана өтініші мен құжаттар пакетін қабылдау және тіркеу;</li>
+              <li>Комиссия хаттамасы / мектеп басшысының бұйрығы;</li>
+              <li>Санат бойынша баланы тегін ыстық тамақ тізіміне қосу.</li>
+            </ul>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-indigo-50/70 border border-indigo-200/80 space-y-2.5">
+            <div class="inline-block px-2.5 py-0.5 rounded-full bg-indigo-600 text-white text-xs font-bold">13-қосымша</div>
+            <h3 class="font-bold text-slate-900 text-sm">Көмек көрсету және табель есебі</h3>
+            <p class="text-xs text-slate-700 leading-relaxed">Көмек түрін рәсімдеу, күнделікті келу/тамақтану есебі және құжаттық бекіту:</p>
+            <ul class="text-xs text-slate-700 space-y-1 list-disc pl-4">
+              <li>Ай сайынғы тамақтану табелі мен келу белгілері;</li>
+              <li>Қаржылай/материалдық көмек ведомосы немесе актісі;</li>
+              <li>Мәртебе өзгерген жағдайда деректерді жаңарту.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+            <h3 class="font-bold text-slate-900 text-base">💳 «Әлеуметтік әмиян» (eGov Mobile)</h3>
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+              Мемлекеттік қолдау ваучерлері <strong>eGov Mobile</strong> мобильді қосымшасындағы «Әлеуметтік әмиян» бөлімінде көрсетіледі. Ата-ана ваучерді ашып, қажетті әрекетті растайды.
+            </p>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-teal-50/70 border border-teal-200 space-y-3">
+            <h3 class="font-bold text-teal-950 text-base">🖐️ «Alaqan» жүйесіне тіркелу</h3>
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+              Асханадағы тамақтануды және мектепке келуді алақан арқылы сәйкестендіру үшін тіркелу тәртібі:
+            </p>
+            <div class="p-3.5 rounded-xl bg-white border border-teal-100 text-xs text-slate-700 space-y-1">
+              <p>1. Ата-ананың келісімі және баланың деректерін дайындау.</p>
+              <p>2. Мектептегі терминал немесе жауапты маман арқылы алақанды сканерлеп тіркеу.</p>
+              <p>3. Тіркелу сәтті өткенін тексеру және сұрақ туындаса әлеуметтік педагогке хабарласу.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. HOMEROOM TEACHER PORTAL ==================== -->
+    <section id="portal-teacher" class="hidden space-y-6">
+      <div class="glass-card rounded-3xl p-6">
+        <div class="max-w-2xl">
+          <span class="inline-block px-3 py-1 rounded-full bg-amber-50 text-amber-800 text-xs font-bold mb-2">Сынып жетекшілерге арналған жедел байланыс</span>
+          <h2 class="text-xl font-extrabold text-slate-900 mb-2">Оқушы жағдайы туралы жедел дабыл</h2>
+          <p class="text-sm text-slate-600 mb-5">
+            Сыныбыңыздағы оқушы себепсіз сабақтан қалса, отбасылық қиындыққа тап болса немесе психологиялық-әлеуметтік қолдауды қажет етсе, құпия сөзсіз бірден хабарлама жолдаңыз.
+          </p>
+          <a href="https://forms.gle/DPqvtHmd8stkrmWu7" target="_blank" rel="noopener noreferrer"
+             class="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm shadow-md transition">
+            <span>🚨</span> Жедел дабыл нысанын толтыру (Google Форма) ↗
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. SPECIALIST CABINET (ADMIN) ==================== -->
+    <section id="portal-admin" class="hidden space-y-6">
+      <!-- Clean Login Box (Codes hidden from UI) -->
+      <div id="admin-login-box" class="glass-card rounded-3xl p-6 max-w-md mx-auto text-center space-y-4">
+        <div class="w-12 h-12 rounded-2xl bg-slate-900 text-white flex items-center justify-center text-xl mx-auto">🔐</div>
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Мамандар кабинетіне кіру</h2>
+          <p class="text-xs text-slate-500 mt-1">Қызметтік құпия кодыңызды енгізіңіз</p>
+        </div>
+        <input id="admin-code-input" type="password" inputmode="numeric" placeholder="Құпия код"
+               onkeydown="if(event.key==='Enter') loginAdmin()"
+               class="w-full px-4 py-3 rounded-xl border border-slate-300 text-center text-base font-bold tracking-widest focus:outline-none focus:border-teal-600">
+        <button type="button" onclick="loginAdmin()" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition cursor-pointer">
+          Кабинетті ашу
+        </button>
+        <p id="admin-login-error" class="text-xs text-rose-600 font-semibold hidden">Код қате енгізілді.</p>
+      </div>
+
+      <!-- ===== 4A. SOCIAL PEDAGOGUE DASHBOARD ===== -->
+      <div id="admin-dashboard-social" class="hidden space-y-6">
+        <div class="glass-card rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full bg-teal-100 text-teal-800 text-xs font-bold mb-1">Әлеуметтік педагог: Муталивева Танакоз</span>
+            <h2 class="text-xl font-extrabold text-slate-900">№4 Мәртөк ЖОББМ — Әлеуметтік паспорт және келіп түскен хаттар</h2>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="exportPassportCSV()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition cursor-pointer">
+              📥 Excel / CSV жүктеу
+            </button>
+            <button type="button" onclick="logoutAdmin()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold transition cursor-pointer">
+              Шығу
+            </button>
+          </div>
+        </div>
+
+        <!-- Incoming Student Activities & Letters -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-bold text-slate-900 text-base">✉️ Келіп түскен хаттар мен оқушы белсенділіктері</h3>
+              <a href="https://forms.gle/DPqvtHmd8stkrmWu7" target="_blank" rel="noopener noreferrer"
+                 class="text-xs font-bold text-indigo-600 hover:underline">
+                Google Форма кестесі ↗
+              </a>
+            </div>
+            <p class="text-xs text-slate-500">Оқушылардың барометр, тест, киберсимулятор, жақсылық ағашы белгілеулері және хаттар:</p>
+            <div class="flex gap-2">
+              <input id="new-letter-input" type="text" placeholder="Жаңа хат немесе жазба қосу..."
+                     onkeydown="if(event.key==='Enter') addIncomingLetter()"
+                     class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-teal-500">
+              <button type="button" onclick="addIncomingLetter()" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition cursor-pointer">
+                Қосу
+              </button>
+            </div>
+            <ul id="incoming-letters-list" class="space-y-2 max-h-52 overflow-y-auto text-xs"></ul>
+          </div>
+
+          <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-3">
+            <h3 class="font-bold text-slate-900 text-base">📊 Excel файлды ашып қарау (Табель / Есеп)</h3>
+            <p class="text-xs text-slate-500">Компьютердегі <strong>.xlsx</strong> немесе <strong>.csv</strong> табель/есеп файлын тікелей экраннан қараңыз:</p>
+            <label class="block">
+              <input id="excel-file-input" type="file" accept=".csv,.xlsx,.xls" onchange="handleExcelUpload(event)"
+                     class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 cursor-pointer">
+            </label>
+            <div id="excel-preview-box" class="p-3 rounded-2xl bg-slate-50 border border-slate-200 max-h-52 overflow-auto text-xs text-slate-600">
+              Файл таңдалмаған. .csv немесе .xlsx файлын жүктесеңіз, кесте осында көрінеді.
+            </div>
+          </div>
+        </div>
+
+        <!-- KPI Summary -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="glass-card rounded-2xl p-4">
+            <p class="text-xs text-slate-500 font-semibold">Жалпы бала саны</p>
+            <p id="kpi-total-kids" class="text-2xl font-extrabold text-teal-700 mt-1">132 бала</p>
+          </div>
+          <div class="glass-card rounded-2xl p-4">
+            <p class="text-xs text-slate-500 font-semibold">Толық емес отбасы</p>
+            <p id="kpi-single-parent" class="text-2xl font-extrabold text-indigo-700 mt-1">29 / 36 бала</p>
+          </div>
+          <div class="glass-card rounded-2xl p-4">
+            <p class="text-xs text-slate-500 font-semibold">Көпбалалы отбасы</p>
+            <p id="kpi-large-family" class="text-2xl font-extrabold text-emerald-700 mt-1">48 / 64 бала</p>
+          </div>
+          <div class="glass-card rounded-2xl p-4">
+            <p class="text-xs text-slate-500 font-semibold">АӘК және аз қамтылған</p>
+            <p id="kpi-low-income" class="text-2xl font-extrabold text-amber-600 mt-1">19 / 24 бала</p>
+          </div>
+        </div>
+
+        <!-- Editable Social Passport Table -->
+        <div class="glass-card rounded-3xl p-5 sm:p-6 overflow-x-auto">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="font-bold text-slate-900 text-base">Мектептің әлеуметтік паспорты (№68 бұйрық)</h3>
+              <p class="text-xs text-slate-500">Ұяшықтарды өзгертіп, «Өзгерістерді сақтау» батырмасын басыңыз немесе жаңа жол қосыңыз.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="addPassportRow()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition cursor-pointer">
+                + Санат қосу
+              </button>
+              <button type="button" onclick="savePassportChanges()" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition cursor-pointer">
+                💾 Өзгерістерді сақтау
+              </button>
+            </div>
+          </div>
+
+          <table id="passport-table" class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="border-b-2 border-slate-200 text-slate-600 text-xs uppercase">
+                <th class="py-3 px-3">№</th>
+                <th class="py-3 px-3">Әлеуметтік санат атауы</th>
+                <th class="py-3 px-3">Отбасы саны</th>
+                <th class="py-3 px-3">Бала саны</th>
+                <th class="py-3 px-3">Әрекет</th>
+              </tr>
+            </thead>
+            <tbody id="passport-tbody" class="divide-y divide-slate-100 text-slate-800">
+              <tr>
+                <td class="py-2.5 px-3">1</td>
+                <td class="py-2.5 px-3 font-medium" contenteditable="true">Көпбалалы отбасылар</td>
+                <td class="py-2.5 px-3" contenteditable="true">48</td>
+                <td class="py-2.5 px-3" contenteditable="true">64</td>
+                <td class="py-2.5 px-3"><button type="button" onclick="this.closest('tr').remove(); recalculatePassportKPIs();" class="text-xs text-rose-600 hover:underline cursor-pointer">Өшіру</button></td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3">2</td>
+                <td class="py-2.5 px-3 font-medium" contenteditable="true">Толық емес отбасылар</td>
+                <td class="py-2.5 px-3" contenteditable="true">29</td>
+                <td class="py-2.5 px-3" contenteditable="true">36</td>
+                <td class="py-2.5 px-3"><button type="button" onclick="this.closest('tr').remove(); recalculatePassportKPIs();" class="text-xs text-rose-600 hover:underline cursor-pointer">Өшіру</button></td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3">3</td>
+                <td class="py-2.5 px-3 font-medium" contenteditable="true">Аз қамтылған және АӘК алатын отбасылар</td>
+                <td class="py-2.5 px-3" contenteditable="true">19</td>
+                <td class="py-2.5 px-3" contenteditable="true">24</td>
+                <td class="py-2.5 px-3"><button type="button" onclick="this.closest('tr').remove(); recalculatePassportKPIs();" class="text-xs text-rose-600 hover:underline cursor-pointer">Өшіру</button></td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3">4</td>
+                <td class="py-2.5 px-3 font-medium" contenteditable="true">Қамқорлықтағы (жетім) балалар</td>
+                <td class="py-2.5 px-3" contenteditable="true">3</td>
+                <td class="py-2.5 px-3" contenteditable="true">3</td>
+                <td class="py-2.5 px-3"><button type="button" onclick="this.closest('tr').remove(); recalculatePassportKPIs();" class="text-xs text-rose-600 hover:underline cursor-pointer">Өшіру</button></td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3">5</td>
+                <td class="py-2.5 px-3 font-medium" contenteditable="true">Ерекше білім беруді қажет ететін (ЕББҚ) балалар</td>
+                <td class="py-2.5 px-3" contenteditable="true">5</td>
+                <td class="py-2.5 px-3" contenteditable="true">5</td>
+                <td class="py-2.5 px-3"><button type="button" onclick="this.closest('tr').remove(); recalculatePassportKPIs();" class="text-xs text-rose-600 hover:underline cursor-pointer">Өшіру</button></td>
+              </tr>
+            </tbody>
+          </table>
+          <p id="passport-save-status" class="text-xs text-emerald-700 font-semibold mt-3 hidden">✓ Өзгерістер сақталды және көрсеткіштер жаңартылды.</p>
+        </div>
+
+        <!-- A4 Printable Pamphlets -->
+        <div class="glass-card rounded-3xl p-5 sm:p-6">
+          <h3 class="font-bold text-slate-900 text-base mb-3">🖨️ А4 баспа жадынамалары</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button type="button" onclick="printPamphlet('bullying')" class="p-4 rounded-2xl border border-slate-200 hover:border-teal-500 text-left transition cursor-pointer">
+              <div class="font-bold text-sm text-slate-900">Буллинг пен кибербуллингтің алдын алу</div>
+              <div class="text-xs text-slate-500 mt-1">Оқушылар мен ата-аналарға арналған А4 жадынаманы басып шығару</div>
+            </button>
+            <button type="button" onclick="printPamphlet('stress')" class="p-4 rounded-2xl border border-slate-200 hover:border-indigo-500 text-left transition cursor-pointer">
+              <div class="font-bold text-sm text-slate-900">Емтихан алдындағы күйзелісті жеңу</div>
+              <div class="text-xs text-slate-500 mt-1">9–11 сынып оқушыларына арналған психологиялық А4 кеңес</div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== 4B. SCHOOL PSYCHOLOGIST DASHBOARD (CONSULTATIONS ONLY) ===== -->
+      <div id="admin-dashboard-psych" class="hidden space-y-6">
+        <div class="glass-card rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-l-4 border-l-indigo-600">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-bold mb-1">Мектеп психологы кабинеті</span>
+            <h2 class="text-xl font-extrabold text-slate-900">№4 Мәртөк ЖОББМ — Психологиялық кеңес беру орталығы</h2>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <a href="https://forms.gle/DPqvtHmd8stkrmWu7" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
+              📩 Өтініштер нысанын ашу
+            </a>
+            <button type="button" onclick="logoutAdmin()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold transition cursor-pointer">
+              Шығу
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="glass-card rounded-2xl p-4">
+            <p class="text-xs text-slate-500 font-semibold">Жеке кеңес алғандар</p>
+            <p class="text-2xl font-extrabold text-indigo-700 mt-1">42 оқушы</p>
+          </div>
+          <div class="glass-card rounded-2xl p-4">
+            <p class="text-xs text-slate-500 font-semibold">Ата-ана кеңесі</p>
+            <p class="text-2xl font-extrabold text-teal-700 mt-1">18 отбасы</p>
+          </div>
+          <div class="glass-card rounded-2xl p-4">
+            <p class="text-xs text-slate-500 font-semibold">Топтық консультация</p>
+            <p class="text-2xl font-extrabold text-emerald-700 mt-1">6 сынып</p>
+          </div>
+          <div class="glass-card rounded-2xl p-4">
+            <p class="text-xs text-slate-500 font-semibold">Емтихандық қолдау кеңесі</p>
+            <p class="text-2xl font-extrabold text-amber-600 mt-1">9–11 сынып</p>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-3xl p-5 sm:p-6 overflow-x-auto">
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <h3 class="font-bold text-slate-900 text-base">🧠 Жеке және топтық психологиялық консультация журналы</h3>
+            <button type="button" onclick="addPsychRow()" class="px-3.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold border border-indigo-200 transition cursor-pointer">
+              + Кеңес жазбасын қосу
+            </button>
+          </div>
+          <table id="psych-table" class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="border-b-2 border-slate-200 text-slate-600 text-xs uppercase">
+                <th class="py-3 px-3">№</th>
+                <th class="py-3 px-3">Күні</th>
+                <th class="py-3 px-3">Сыныбы / Санаты</th>
+                <th class="py-3 px-3">Консультация тақырыбы</th>
+                <th class="py-3 px-3">Кеңес нәтижесі</th>
+              </tr>
+            </thead>
+            <tbody id="psych-tbody" class="divide-y divide-slate-100 text-slate-800">
+              <tr>
+                <td class="py-2.5 px-3">1</td>
+                <td class="py-2.5 px-3" contenteditable="true">04.12.2026</td>
+                <td class="py-2.5 px-3 font-medium" contenteditable="true">7 «Ә» сынып оқушысы</td>
+                <td class="py-2.5 px-3" contenteditable="true">Бейімделу және қарым-қатынас бойынша жеке консультация</td>
+                <td class="py-2.5 px-3 text-emerald-700 font-semibold" contenteditable="true">Тұрақтанды</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3">2</td>
+                <td class="py-2.5 px-3" contenteditable="true">07.12.2026</td>
+                <td class="py-2.5 px-3 font-medium" contenteditable="true">9 «А» сынып тобы</td>
+                <td class="py-2.5 px-3" contenteditable="true">Емтихан алдындағы күйзелісті басқару кеңесі</td>
+                <td class="py-2.5 px-3 text-indigo-700 font-semibold" contenteditable="true">Бақылауда</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3">3</td>
+                <td class="py-2.5 px-3" contenteditable="true">09.12.2026</td>
+                <td class="py-2.5 px-3 font-medium" contenteditable="true">5 «Б» сынып ата-анасы</td>
+                <td class="py-2.5 px-3" contenteditable="true">Жасөспірімдік кезеңдегі өзара түсіністік бойынша кеңес</td>
+                <td class="py-2.5 px-3 text-emerald-700 font-semibold" contenteditable="true">Ұсыныс берілді</td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="text-xs text-slate-400 mt-3">* Ұяшықтарды тікелей басып өңдеуге болады.</p>
+        </div>
+
+        <div class="glass-card rounded-3xl p-5 sm:p-6">
+          <h3 class="font-bold text-slate-900 text-base mb-3">🖨️ Психологтың А4 консультация жадынамасы</h3>
+          <button type="button" onclick="printPamphlet('stress')" class="p-4 rounded-2xl border border-slate-200 hover:border-indigo-500 text-left transition cursor-pointer w-full sm:w-auto">
+            <div class="font-bold text-sm text-slate-900">Емтихан алдындағы күйзелісті жеңу (А4)</div>
+            <div class="text-xs text-slate-500 mt-1">Жеке консультация кезінде оқушыға ұсынылатын А4 жадынама</div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="print-area" class="hidden"></div>
+
+  <footer class="max-w-6xl mx-auto px-4 py-6 text-center text-xs text-slate-400 no-print">
+    © 2026 №4 Мәртөк жалпы орта білім беретін мектебі • «Smart-Қамқор» цифрлық қолдау платформасы
+  </footer>
+
+  <script>
+    var incomingLetters = [
+      '📩 [09.12.2026] Анонимді өтініш: Тамақтану талоны мен санат бойынша сұрақ.',
+      '🚨 [08.12.2026] Сынып жетекші дабылы: Сабақтан себепсіз қалуды бақылауға алу.'
+    ];
+
+    function logStudentEvent(text) {
+      var now = new Date();
+      var hh = String(now.getHours()).padStart(2, '0');
+      var mm = String(now.getMinutes()).padStart(2, '0');
+      incomingLetters.unshift('🎒 [' + hh + ':' + mm + '] Оқушы белсенділігі: ' + text);
+      if (typeof renderIncomingLetters === 'function') {
+        renderIncomingLetters();
+      }
+    }
+
+    function switchPortal(name) {
+      var portals = ['student', 'parent', 'teacher', 'admin'];
+      for (var i = 0; i < portals.length; i++) {
+        var p = portals[i];
+        document.getElementById('portal-' + p).classList.add('hidden');
+        var btn = document.getElementById('btn-' + p);
+        btn.classList.remove('tab-active');
+        btn.classList.add('tab-inactive');
+      }
+      document.getElementById('portal-' + name).classList.remove('hidden');
+      var activeBtn = document.getElementById('btn-' + name);
+      activeBtn.classList.remove('tab-inactive');
+      activeBtn.classList.add('tab-active');
+    }
+
+    function selectMood(label, msg) {
+      var el = document.getElementById('mood-feedback');
+      el.textContent = label + ' — ' + msg;
+      el.classList.remove('hidden');
+      logStudentEvent('Көңіл-күй барометрі — ' + label);
+    }
+
+    var careerQuestions = [
+      { q: '1. Бос уақытыңда немен айналысқан ұнайды?', a: ['Компьютер, техника, бағдарламалар', 'Адамдармен сөйлесу, көмектесу', 'Сурет салу, музыка, дизайн'] },
+      { q: '2. Мектепте қай пәндер жеңіл беріледі?', a: ['Математика, информатика, физика', 'Биология, химия, тарих', 'Әдебиет, тілдер, өнер'] },
+      { q: '3. Топтық жұмыста қандай рөл атқарасың?', a: ['Есеп-қисап пен жоспар құрамын', 'Топты ұйымдастырып, қолдаймын', 'Жаңа идеялар мен безендіру ойлап табамын'] },
+      { q: '4. Болашақта қандай ортада жұмыс істегің келеді?', a: ['IT-компания, зертхана, өндіріс', 'Мектеп, аурухана, мемлекеттік қызмет', 'Студия, медиа, шығармашылық орталық'] },
+      { q: '5. Саған ең маңыздысы не?', a: ['Нақты нәтиже мен технология', 'Адамдарға пайда тигізу', 'Еркін ой мен креатив'] }
+    ];
+    var cIdx = 0;
+    var cScores = [0, 0, 0];
+
+    function renderCareerQuiz() {
+      var box = document.getElementById('career-quiz-box');
+      var prog = document.getElementById('career-progress');
+      if (cIdx >= careerQuestions.length) {
+        var maxIdx = cScores.indexOf(Math.max.apply(null, cScores));
+        var results = [
+          '💻 IT, инженерия және дәл ғылымдар бағыты саған өте жақын!',
+          '🩺 Педагогика, медицина және әлеуметтік қолдау саласы саған лайық!',
+          '🎨 Шығармашылық, дизайн, медиа және коммуникация бағыты саған сай келеді!'
+        ];
+        prog.textContent = 'Нәтиже дайын';
+        box.innerHTML = '<div class="p-4 rounded-2xl bg-indigo-50 text-indigo-950 text-sm font-bold">' + results[maxIdx] + '</div>';
+        logStudentEvent('Кәсіби бағдар тесті аяқталды (' + (maxIdx + 1) + '-бағыт)');
+        return;
+      }
+      prog.textContent = (cIdx + 1) + ' / ' + careerQuestions.length + ' сұрақ';
+      var item = careerQuestions[cIdx];
+      var html = '<p class="text-sm font-semibold text-slate-800">' + item.q + '</p><div class="space-y-2">';
+      for (var i = 0; i < item.a.length; i++) {
+        html += '<button type="button" onclick="answerCareer(' + i + ')" class="w-full text-left px-3.5 py-2.5 rounded-xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 text-xs font-medium text-slate-700 transition cursor-pointer">' + item.a[i] + '</button>';
+      }
+      html += '</div>';
+      box.innerHTML = html;
+    }
+    function answerCareer(i) { cScores[i]++; cIdx++; renderCareerQuiz(); }
+    function resetCareerQuiz() { cIdx = 0; cScores = [0, 0, 0]; renderCareerQuiz(); }
+    renderCareerQuiz();
+
+    var cyberCases = [
+      {
+        q: '1. Танымайтын аккаунт саған сыйлық ұтып алдың деп сілтеме жіберді. Не істейсің?',
+        opts: [
+          { t: 'Сілтемені ашпаймын, аккаунтты бұғаттаймын', ok: true, msg: 'Дұрыс! Фишинг сілтемелер жеке деректерді ұрлайды.' },
+          { t: 'Сілтемеге кіріп телефон нөмірімді жазамын', ok: false, msg: 'Қауіпті! Белгісіз сілтемелерге ешқашан жеке мәлімет енгізбе.' }
+        ]
+      },
+      {
+        q: '2. Чатта сыныптасыңды мазақтап суретін таратып жатыр. Сенің әрекетің?',
+        opts: [
+          { t: 'Қолдамаймын, скриншот жасап ересектерге/маманға хабарлаймын', ok: true, msg: 'Жарайсың! Кибербуллингті тоқтатудың ең дұрыс жолы — үнсіз қалмау.' },
+          { t: 'Күлкілі смайлик жіберіп, ары қарай таратамын', ok: false, msg: 'Бұл кибербуллингке қатысу болып саналады және зиян тигізеді.' }
+        ]
+      },
+      {
+        q: '3. Әлеуметтік желіде біреу сенің құпия сөзіңді сұраса не істейсің?',
+        opts: [
+          { t: 'Ешкімге бермеймін, екі факторлы қорғанысты қосамын', ok: true, msg: 'Өте дұрыс! Құпия сөз тек өзіңе ғана тиесілі.' },
+          { t: 'Жақын досым болса айта саламын', ok: false, msg: 'Құпия сөзді тіпті жақын досқа да беруге болмайды.' }
+        ]
+      }
+    ];
+    var sIdx = 0;
+    function renderCyberSim(feedback) {
+      var box = document.getElementById('cyber-sim-box');
+      var prog = document.getElementById('cyber-progress');
+      if (sIdx >= cyberCases.length) {
+        prog.textContent = 'Аяқталды';
+        box.innerHTML = '<div class="p-4 rounded-2xl bg-emerald-50 text-emerald-900 text-sm font-bold">🛡️ Сен киберқауіпсіздік ережелерін жақсы меңгердің!</div>';
+        return;
+      }
+      prog.textContent = (sIdx + 1) + ' / ' + cyberCases.length + ' жағдай';
+      var item = cyberCases[sIdx];
+      var html = '<p class="text-sm font-semibold text-slate-800">' + item.q + '</p><div class="space-y-2">';
+      for (var i = 0; i < item.opts.length; i++) {
+        html += '<button type="button" onclick="answerCyber(' + i + ')" class="w-full text-left px-3.5 py-2.5 rounded-xl border border-slate-200 hover:border-amber-400 hover:bg-amber-50/40 text-xs font-medium text-slate-700 transition cursor-pointer">' + item.opts[i].t + '</button>';
+      }
+      html += '</div>';
+      if (feedback) {
+        html += '<p class="text-xs font-semibold text-teal-700 pt-1">' + feedback + '</p>';
+      }
+      box.innerHTML = html;
+    }
+    function answerCyber(i) {
+      var chosen = cyberCases[sIdx].opts[i];
+      logStudentEvent('Киберсимулятор (' + (sIdx + 1) + '-жағдай): ' + (chosen.ok ? 'Дұрыс таңдау' : 'Қате таңдау'));
+      if (chosen.ok) {
+        sIdx++;
+        renderCyberSim(chosen.msg);
+      } else {
+        renderCyberSim(chosen.msg);
+      }
+    }
+    function resetCyberSim() { sIdx = 0; renderCyberSim(''); }
+    renderCyberSim('');
+
+    var breathTimer = null;
+    function toggleBreathing() {
+      var ball = document.getElementById('breath-ball');
+      var btn = document.getElementById('breath-btn');
+      if (breathTimer) {
+        clearInterval(breathTimer);
+        breathTimer = null;
+        ball.style.transform = 'scale(1)';
+        ball.textContent = 'Дайынбыз';
+        btn.textContent = 'Жаттығуды бастау';
+        return;
+      }
+      logStudentEvent('«4–4–4» тыныс алу жаттығуы басталды');
+      btn.textContent = 'Тоқтату';
+      var step = 0;
+      var runStep = function() {
+        if (step === 0) {
+          ball.style.transform = 'scale(1.28)';
+          ball.textContent = 'Тыныс ал (4с)';
+        } else if (step === 1) {
+          ball.textContent = 'Ұстап тұр (4с)';
+        } else {
+          ball.style.transform = 'scale(0.92)';
+          ball.textContent = 'Шығар (4с)';
+        }
+        step = (step + 1) % 3;
+      };
+      runStep();
+      breathTimer = setInterval(runStep, 4000);
+    }
+
+    var defaultKindness = [
+      '🌱 Сыныптасыма кітаптарын жинауға көмектестім',
+      '🌱 Мұғалімге жылы лебіз айттым'
+    ];
+    function renderKindness() {
+      var list = document.getElementById('kindness-list');
+      var html = '';
+      for (var i = 0; i < defaultKindness.length; i++) {
+        html += '<li class="p-2 rounded-xl bg-emerald-50/70 border border-emerald-100">' + defaultKindness[i] + '</li>';
+      }
+      list.innerHTML = html;
+    }
+    function addKindness() {
+      var inp = document.getElementById('kindness-input');
+      var val = inp.value.trim();
+      if (!val) return;
+      defaultKindness.unshift('🌱 ' + val);
+      logStudentEvent('Жақсылық ағашы — «' + val + '»');
+      inp.value = '';
+      renderKindness();
+    }
+    renderKindness();
+
+    function renderIncomingLetters() {
+      var ul = document.getElementById('incoming-letters-list');
+      var html = '';
+      for (var i = 0; i < incomingLetters.length; i++) {
+        html += '<li class="p-2.5 rounded-xl bg-indigo-50/60 border border-indigo-100 text-slate-800">' + incomingLetters[i] + '</li>';
+      }
+      ul.innerHTML = html;
+    }
+    function addIncomingLetter() {
+      var inp = document.getElementById('new-letter-input');
+      if (!inp.value.trim()) return;
+      incomingLetters.unshift('📩 ' + inp.value.trim());
+      inp.value = '';
+      renderIncomingLetters();
+    }
+    renderIncomingLetters();
+
+    function handleExcelUpload(event) {
+      var file = event.target.files[0];
+      var box = document.getElementById('excel-preview-box');
+      if (!file) return;
+      if (file.name.toLowerCase().endsWith('.csv')) {
+        var reader = new FileReader();
+        reader.onload = function(e) {
+          var lines = e.target.result.split(/\r?\n/).filter(function(l) { return l.trim() !== ''; }).slice(0, 12);
+          var html = '<table class="w-full border-collapse text-[11px]">';
+          for (var i = 0; i < lines.length; i++) {
+            var cols = lines[i].split(',');
+            html += '<tr>';
+            for (var j = 0; j < cols.length; j++) {
+              var clean = cols[j].replace(/^"|"$/g, '');
+              html += '<td class="border border-slate-200 px-2 py-1">' + clean + '</td>';
+            }
+            html += '</tr>';
+          }
+          html += '</table>';
+          box.innerHTML = html;
+        };
+        reader.readAsText(file);
+      } else {
+        box.innerHTML = '<div class="font-semibold text-slate-800">Таңдалған файл: ' + file.name + '</div><p class="mt-1">XLSX файлы таңдалды. Кеңейтілген кестені өңдеу үшін Excel-де ашыңыз немесе CSV экспортпен салыстырыңыз.</p>';
+      }
+    }
+
+    function recalculatePassportKPIs() {
+      var rows = document.querySelectorAll('#passport-tbody tr');
+      var totalKids = 0;
+      var singleStr = '29 / 36 бала';
+      var largeStr = '48 / 64 бала';
+      var lowStr = '19 / 24 бала';
+
+      for (var i = 0; i < rows.length; i++) {
+        var cells = rows[i].querySelectorAll('td');
+        var cat = cells[1] ? cells[1].innerText.trim() : '';
+        var fam = parseInt((cells[2] ? cells[2].innerText : '0').replace(/\D/g, ''), 10) || 0;
+        var kids = parseInt((cells[3] ? cells[3].innerText : '0').replace(/\D/g, ''), 10) || 0;
+        totalKids += kids;
+
+        if (cat.toLowerCase().indexOf('толық емес') !== -1) {
+          singleStr = fam + ' / ' + kids + ' бала';
+        } else if (cat.toLowerCase().indexOf('көпбалалы') !== -1) {
+          largeStr = fam + ' / ' + kids + ' бала';
+        } else if (cat.toLowerCase().indexOf('аз қамтылған') !== -1 || cat.toLowerCase().indexOf('әәк') !== -1) {
+          lowStr = fam + ' / ' + kids + ' бала';
+        }
+      }
+      document.getElementById('kpi-total-kids').textContent = totalKids + ' бала';
+      document.getElementById('kpi-single-parent').textContent = singleStr;
+      document.getElementById('kpi-large-family').textContent = largeStr;
+      document.getElementById('kpi-low-income').textContent = lowStr;
+    }
+
+    function addPassportRow() {
+      var tbody = document.getElementById('passport-tbody');
+      var num = tbody.querySelectorAll('tr').length + 1;
+      var tr = document.createElement('tr');
+      tr.innerHTML = '<td class="py-2.5 px-3">' + num + '</td>' +
+        '<td class="py-2.5 px-3 font-medium" contenteditable="true">Жаңа санат</td>' +
+        '<td class="py-2.5 px-3" contenteditable="true">0</td>' +
+        '<td class="py-2.5 px-3" contenteditable="true">0</td>' +
+        '<td class="py-2.5 px-3"><button type="button" onclick="this.closest(\'tr\').remove(); recalculatePassportKPIs();" class="text-xs text-rose-600 hover:underline cursor-pointer">Өшіру</button></td>';
+      tbody.appendChild(tr);
+    }
+
+    function savePassportChanges() {
+      var rows = document.querySelectorAll('#passport-tbody tr');
+      for (var i = 0; i < rows.length; i++) {
+        rows[i].querySelectorAll('td')[0].textContent = (i + 1);
+      }
+      recalculatePassportKPIs();
+      var st = document.getElementById('passport-save-status');
+      st.classList.remove('hidden');
+      setTimeout(function() { st.classList.add('hidden'); }, 3000);
+    }
+
+    function loginAdmin() {
+      var code = document.getElementById('admin-code-input').value.trim();
+      var err = document.getElementById('admin-login-error');
+      var socialDash = document.getElementById('admin-dashboard-social');
+      var psychDash = document.getElementById('admin-dashboard-psych');
+      if (code === '2026') {
+        err.classList.add('hidden');
+        document.getElementById('admin-login-box').classList.add('hidden');
+        psychDash.classList.add('hidden');
+        socialDash.classList.remove('hidden');
+        renderIncomingLetters();
+      } else if (code === '2027') {
+        err.classList.add('hidden');
+        document.getElementById('admin-login-box').classList.add('hidden');
+        socialDash.classList.add('hidden');
+        psychDash.classList.remove('hidden');
+      } else {
+        err.classList.remove('hidden');
+      }
+    }
+
+    function logoutAdmin() {
+      document.getElementById('admin-dashboard-social').classList.add('hidden');
+      document.getElementById('admin-dashboard-psych').classList.add('hidden');
+      document.getElementById('admin-login-box').classList.remove('hidden');
+      document.getElementById('admin-code-input').value = '';
+    }
+
+    function addPsychRow() {
+      var tbody = document.getElementById('psych-tbody');
+      var count = tbody.querySelectorAll('tr').length + 1;
+      var tr = document.createElement('tr');
+      tr.innerHTML = '<td class="py-2.5 px-3">' + count + '</td>' +
+        '<td class="py-2.5 px-3" contenteditable="true">09.12.2026</td>' +
+        '<td class="py-2.5 px-3 font-medium" contenteditable="true">Жаңа оқушы / сынып</td>' +
+        '<td class="py-2.5 px-3" contenteditable="true">Жеке психологиялық консультация</td>' +
+        '<td class="py-2.5 px-3 text-indigo-700 font-semibold" contenteditable="true">Кеңес өтті</td>';
+      tbody.appendChild(tr);
+    }
+
+    function exportPassportCSV() {
+      var rows = document.querySelectorAll('#passport-table tr');
+      var csv = [];
+      for (var i = 0; i < rows.length; i++) {
+        var cells = rows[i].querySelectorAll('th, td');
+        var rowData = [];
+        for (var j = 0; j < 4; j++) {
+          if (cells[j]) rowData.push('"' + cells[j].innerText.trim() + '"');
+        }
+        csv.push(rowData.join(','));
+      }
+      var csvText = '\uFEFF' + csv.join('\r\n');
+      var blob = new Blob([csvText], { type: 'text/csv;charset=utf-8;' });
+      var link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'Aleumettik_Pasport_Martok4.csv';
+      link.click();
+    }
+
+    function printPamphlet(type) {
+      var area = document.getElementById('print-area');
+      if (type === 'bullying') {
+        area.innerHTML = '<div style="font-family: sans-serif; max-width: 720px; margin: 0 auto; border: 2px solid #0d9488; border-radius: 16px; padding: 32px;">' +
+          '<h1 style="color: #0f766e; font-size: 22px; margin-bottom: 8px;">№4 Мәртөк жалпы орта білім беретін мектебі</h1>' +
+          '<h2 style="font-size: 18px; margin-bottom: 16px;">Жадынама: Буллинг пен кибербуллингтің алдын алу</h2>' +
+          '<p style="line-height: 1.6; font-size: 14px;"><strong>Буллинг</strong> — бір адамға немесе топқа қатысты жүйелі түрде жасалатын психологиялық, физикалық немесе интернет арқылы (кибербуллинг) қысым көрсету.</p>' +
+          '<ul style="line-height: 1.8; font-size: 14px; margin-top: 12px;">' +
+          '<li>Ешқашан үнсіз қалма — ата-анаңа, сынып жетекшіңе немесе мектеп психологына айт.</li>' +
+          '<li>Интернеттегі қорлау хабарламаларын скриншотқа түсіріп сақта.</li>' +
+          '<li>«Smart-Қамқор» платформасындағы Сенім жәшігі арқылы анонимді түрде хабарла.</li>' +
+          '</ul></div>';
+      } else {
+        area.innerHTML = '<div style="font-family: sans-serif; max-width: 720px; margin: 0 auto; border: 2px solid #4f46e5; border-radius: 16px; padding: 32px;">' +
+          '<h1 style="color: #4338ca; font-size: 22px; margin-bottom: 8px;">№4 Мәртөк жалпы орта білім беретін мектебі</h1>' +
+          '<h2 style="font-size: 18px; margin-bottom: 16px;">Жадынама: Емтихан алдындағы күйзелісті жеңу</h2>' +
+          '<ul style="line-height: 1.8; font-size: 14px; margin-top: 12px;">' +
+          '<li>Ұйқы режимін сақта (кемінде 7–8 сағат тынығу).</li>' +
+          '<li>Дайындықты шағын бөліктерге бөліп, әр 45 минут сайын 10 минут үзіліс жаса.</li>' +
+          '<li>Толқыған сәтте «4–4–4» тыныс алу жаттығуын орында.</li>' +
+          '<li>Қажет болса мектеп психологының жеке кеңесіне жазыл.</li>' +
+          '</ul></div>';
+      }
+      area.classList.remove('hidden');
+      window.print();
+      area.classList.add('hidden');
+    }
+  </script>
+</body>
+</html>
